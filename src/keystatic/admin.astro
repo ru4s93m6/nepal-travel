@@ -1,0 +1,17 @@
+---
+// Replaces Keystatic's own admin page (see astro.config.mjs) to fix trailing slashes.
+import { Keystatic } from './page.js';
+
+export const prerender = false;
+---
+
+<script is:inline>
+  // Production uses trailingSlash: 'always', so Vercel redirects /keystatic/x to /keystatic/x/.
+  // Keystatic's router reads that trailing slash as an extra empty segment, which breaks page
+  // matching and the Cloud login callback (/keystatic/cloud/oauth/callback). Remove it
+  // before the admin app starts.
+  if (location.pathname.length > 1 && location.pathname.endsWith('/')) {
+    history.replaceState(null, '', location.pathname.replace(/\/+$/, '') + location.search + location.hash);
+  }
+</script>
+<Keystatic client:only="react" />

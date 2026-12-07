@@ -7,8 +7,26 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import keystatic from '@keystatic/astro';
 
-// Keystatic admin (/keystatic) runs in local mode, so only enable it during `astro dev`.
 const isDev = process.argv.includes('dev');
+
+// Keystatic admin at /keystatic: local mode in dev, Keystatic Cloud in production
+// (see keystatic.config.ts). Its admin page is swapped for src/keystatic/admin.astro,
+// which strips the trailing slash that trailingSlash: 'always' adds in production.
+const keystaticIntegration = () => {
+  const integration = keystatic();
+  const setup = integration.hooks['astro:config:setup'];
+  integration.hooks['astro:config:setup'] = (options) =>
+    setup({
+      ...options,
+      injectRoute: (route) =>
+        options.injectRoute(
+          route.pattern === '/keystatic/[...params]'
+            ? { ...route, entrypoint: './src/keystatic/admin.astro' }
+            : route
+        ),
+    });
+  return integration;
+};
 
 // https://astro.build/config
 export default defineConfig({
@@ -21,7 +39,8 @@ export default defineConfig({
   trailingSlash: isDev ? 'ignore' : 'always',
   site: 'https://oriental-express-travel.com',
   integrations: [
-    ...(isDev ? [react(), keystatic()] : []),
+    react(),
+    keystaticIntegration(),
     sitemap({
       i18n: {
         defaultLocale: 'zh-tw',

@@ -110,9 +110,15 @@ const tours = {
   bhutan: tour('Bhutan Highlights Tour', 'bhutan'),
 };
 
+// Dev: local mode, edits are written straight to the files in this repo.
+// Production: Keystatic Cloud, where staff log in and each save is a commit to GitHub,
+// which triggers a Vercel rebuild. To try Cloud mode locally, run the dev server with
+// PUBLIC_KEYSTATIC_STORAGE=cloud and open http://127.0.0.1:4321/keystatic.
+const useCloud = import.meta.env?.PROD || import.meta.env?.PUBLIC_KEYSTATIC_STORAGE === 'cloud';
+
 export default config({
-  // Local mode: edits are written straight to the files in this repo (dev only).
-  storage: { kind: 'local' },
+  storage: useCloud ? { kind: 'cloud' } : { kind: 'local' },
+  cloud: { project: 'oriental-express/nepal-travel' },
   ui: {
     brand: { name: 'Oriental Express Travel' },
     navigation: {
