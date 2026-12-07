@@ -4,6 +4,11 @@ import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 
 import tailwindcss from '@tailwindcss/vite';
+import react from '@astrojs/react';
+import keystatic from '@keystatic/astro';
+
+// Keystatic admin (/keystatic) runs in local mode, so only enable it during `astro dev`.
+const isDev = process.argv.includes('dev');
 
 // https://astro.build/config
 export default defineConfig({
@@ -12,9 +17,11 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()]
   },
-  trailingSlash: 'always',
+  // Keystatic's admin calls its API without a trailing slash, so relax this in dev only.
+  trailingSlash: isDev ? 'ignore' : 'always',
   site: 'https://oriental-express-travel.com',
   integrations: [
+    ...(isDev ? [react(), keystatic()] : []),
     sitemap({
       i18n: {
         defaultLocale: 'zh-tw',

@@ -1,6 +1,6 @@
 ---
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
-import type { TourData } from '../data/tours/ebc';
+import type { TourData } from '../data/tours/types';
 import { Image } from 'astro:assets';
 
 interface Props {
@@ -27,6 +27,8 @@ const ui = {
     included:  '費用包含',
     excluded:  '費用不含',
     highlights:'行程亮點',
+    priceFrom: '起價',
+    perPerson: '/ 人',
     ctaHeading:'對這個行程有興趣嗎？',
     ctaBody:   '告訴我們預計出發時間與人數，我們將為您提供報價與客製化行程。',
     ctaWhatsapp:'WhatsApp 詢價',
@@ -55,6 +57,8 @@ const ui = {
     included:  "What's Included",
     excluded:  "What's Not Included",
     highlights:'Trip Highlights',
+    priceFrom: 'From',
+    perPerson: '/ person',
     ctaHeading:'Interested in this trip?',
     ctaBody:   'Tell us your travel dates and group size. We will send you a quote and a customized itinerary.',
     ctaWhatsapp:'Enquire on WhatsApp',
@@ -145,22 +149,31 @@ const imagePath = tour.heroImage;
 
       <!-- Quick facts -->
       <div
-        class="tour-hero-facts inline-flex flex-col md:flex-row justify-center items-stretch gap-0 bg-black/40 backdrop-blur-md border border-white/20 rounded-2xl overflow-hidden shadow-2xl w-full max-w-2xl mx-auto"
+        class:list={['tour-hero-facts inline-flex flex-col md:flex-row justify-center items-stretch gap-0 bg-black/40 backdrop-blur-md border border-white/20 rounded-2xl overflow-hidden shadow-2xl w-full mx-auto', tour.priceFrom ? 'max-w-3xl' : 'max-w-2xl']}
         style="opacity:0; transform:translateY(20px)"
       >
         <div class="flex flex-col items-center justify-center flex-1 px-6 py-5 md:border-r border-white/15 border-b md:border-b-0">
-          <span class="text-white/55 text-[10px] font-sans font-semibold tracking-[0.3em] uppercase mb-1">{ui.duration}</span>
+          <span class="text-white/75 text-xs md:text-sm font-sans font-semibold tracking-[0.15em] uppercase mb-1.5">{ui.duration}</span>
           <span class="font-black text-2xl text-white">{tour.durationDays} <span class="font-normal text-lg">Days</span></span>
         </div>
         <div class="flex flex-col items-center justify-center flex-1 px-6 py-5 md:border-r border-white/15 border-b md:border-b-0">
-          <span class="text-white/55 text-[10px] font-sans font-semibold tracking-[0.3em] uppercase mb-1">{ui.maxAlt}</span>
+          <span class="text-white/75 text-xs md:text-sm font-sans font-semibold tracking-[0.15em] uppercase mb-1.5">{ui.maxAlt}</span>
           <span class="font-black text-2xl text-white">{tour.maxAltitude.toLocaleString()} <span class="font-normal text-lg">m</span></span>
         </div>
-        <div class="flex flex-col items-center justify-center flex-1 px-6 py-5">
-          <span class="text-white/55 text-[10px] font-sans font-semibold tracking-[0.3em] uppercase mb-1">{ui.difficulty}</span>
+        <div class:list={['flex flex-col items-center justify-center flex-1 px-6 py-5', tour.priceFrom && 'md:border-r border-white/15 border-b md:border-b-0']}>
+          <span class="text-white/75 text-xs md:text-sm font-sans font-semibold tracking-[0.15em] uppercase mb-1.5">{ui.difficulty}</span>
           <span class="font-black text-2xl text-white">{tour.difficulty}</span>
         </div>
+        {tour.priceFrom && (
+          <div class="flex flex-col items-center justify-center flex-1 px-6 py-5">
+            <span class="text-white/75 text-xs md:text-sm font-sans font-semibold tracking-[0.15em] uppercase mb-1.5">{ui.priceFrom}</span>
+            <span class="font-black text-2xl text-brand-gold whitespace-nowrap">{tour.priceCurrency ?? 'USD'} {tour.priceFrom.toLocaleString('en-US')} <span class="font-normal text-base text-white">{ui.perPerson}</span></span>
+          </div>
+        )}
       </div>
+      {tour.priceFrom && content.priceNote && (
+        <p class="tour-hero-facts mt-4 text-sm md:text-base text-white/90 max-w-2xl mx-auto drop-shadow" style="opacity:0; transform:translateY(20px)">{content.priceNote}</p>
+      )}
 
       <!-- Hero CTA -->
       <div class="tour-hero-cta mt-8" style="opacity:0; transform:translateY(20px)">
