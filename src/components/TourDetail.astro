@@ -31,7 +31,8 @@ const ui = {
     ctaBody:   '告訴我們預計出發時間與人數，我們將為您提供報價與客製化行程。',
     ctaWhatsapp:'WhatsApp 詢價',
     ctaEmail:  'Email 詢價',
-    waText:    (title: string) => `您好，我對「${title}」行程有興趣，想詢問報價和詳細行程表。
+    waText:    (title: string, url: string) => `您好，我對「${title}」行程有興趣，想詢問報價和詳細行程表。
+行程連結：${url}
 預計抵達時間：
 人數：
 是否需要嚮導：
@@ -56,7 +57,8 @@ const ui = {
     ctaBody:   'Tell us your travel dates and group size. We will send you a quote and a customized itinerary.',
     ctaWhatsapp:'Enquire on WhatsApp',
     ctaEmail:  'Enquire by Email',
-    waText:    (title: string) => `Hello, I'm interested in "${title}" and would like a quote and the detailed itinerary.
+    waText:    (title: string, url: string) => `Hello, I'm interested in "${title}" and would like a quote and the detailed itinerary.
+Tour link: ${url}
 Expected arrival date:
 Number of travelers:
 Guide needed (yes/no):
@@ -66,8 +68,9 @@ Additional notes:`,
 }[lang];
 
 const plainTitle = content.title.replace(/\s+/g, ' ').trim();
-const waHref = `https://wa.me/9779818840319?text=${encodeURIComponent(ui.waText(plainTitle))}`;
-const mailHref = `mailto:ktmoriental@gmail.com?subject=${encodeURIComponent(ui.mailSubject(plainTitle))}&body=${encodeURIComponent(ui.waText(plainTitle))}`;
+const tourUrl = new URL(`/${lang}/tours/${tour.id}/`, Astro.site ?? 'https://oriental-express-travel.com').href;
+const waHref = `https://wa.me/9779818840319?text=${encodeURIComponent(ui.waText(plainTitle, tourUrl))}`;
+const mailHref = `mailto:ktmoriental@gmail.com?subject=${encodeURIComponent(ui.mailSubject(plainTitle))}&body=${encodeURIComponent(ui.waText(plainTitle, tourUrl))}`;
 
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{jpeg,jpg,png,gif,webp}');
 const imagePath = tour.heroImage;
