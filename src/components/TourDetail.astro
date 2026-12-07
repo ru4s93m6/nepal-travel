@@ -31,6 +31,7 @@ const ui = {
     ctaBody:   '告訴我們預計出發時間與人數，我們將為您提供報價與客製化行程。',
     ctaWhatsapp:'WhatsApp 詢價',
     ctaEmail:  'Email 詢價',
+    ctaNote:   '天數、住宿等級與行程節奏皆可依您的需求調整',
     waText:    (title: string, url: string) => `您好，我對「${title}」行程有興趣，想詢問報價和詳細行程表。
 行程連結：${url}
 預計抵達時間：
@@ -57,6 +58,7 @@ const ui = {
     ctaBody:   'Tell us your travel dates and group size. We will send you a quote and a customized itinerary.',
     ctaWhatsapp:'Enquire on WhatsApp',
     ctaEmail:  'Enquire by Email',
+    ctaNote:   'Duration, accommodation and pace can all be tailored to your needs',
     waText:    (title: string, url: string) => `Hello, I'm interested in "${title}" and would like a quote and the detailed itinerary.
 Tour link: ${url}
 Expected arrival date:
@@ -258,6 +260,7 @@ const imagePath = tour.heroImage;
           class="inline-flex w-full items-center justify-center rounded-full border border-brand-gold px-8 py-3.5 text-sm font-semibold text-brand-gold transition hover:bg-brand-gold hover:text-brand-blue sm:w-auto"
         >{ui.ctaEmail}</a>
       </div>
+      <p class="mt-4 text-sm text-stone-400">{ui.ctaNote}</p>
     </aside>
 
     <!-- Includes / Excludes -->
