@@ -31,6 +31,7 @@ const ui = {
     ctaBody:   '告訴我們預計出發時間與人數，我們將為您提供報價與客製化行程。',
     ctaWhatsapp:'WhatsApp 詢價',
     ctaEmail:  'Email 詢價',
+    inquire:   '詢問此行程',
     ctaNote:   '天數、住宿等級與行程節奏皆可依您的需求調整',
     waText:    (title: string, url: string) => `您好，我對「${title}」行程有興趣，想詢問報價和詳細行程表。
 行程連結：${url}
@@ -58,6 +59,7 @@ const ui = {
     ctaBody:   'Tell us your travel dates and group size. We will send you a quote and a customized itinerary.',
     ctaWhatsapp:'Enquire on WhatsApp',
     ctaEmail:  'Enquire by Email',
+    inquire:   'Enquire About This Trip',
     ctaNote:   'Duration, accommodation and pace can all be tailored to your needs',
     waText:    (title: string, url: string) => `Hello, I'm interested in "${title}" and would like a quote and the detailed itinerary.
 Tour link: ${url}
@@ -158,6 +160,20 @@ const imagePath = tour.heroImage;
           <span class="text-white/55 text-[10px] font-sans font-semibold tracking-[0.3em] uppercase mb-1">{ui.difficulty}</span>
           <span class="font-black text-2xl text-white">{tour.difficulty}</span>
         </div>
+      </div>
+
+      <!-- Hero CTA -->
+      <div class="tour-hero-cta mt-8" style="opacity:0; transform:translateY(20px)">
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cta="hero-inquire"
+          class="inline-flex items-center gap-2 rounded-full bg-brand-gold px-8 py-4 text-sm font-semibold uppercase tracking-widest text-brand-blue shadow-lg transition hover:bg-white"
+        >
+          {ui.inquire}
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </a>
       </div>
     </div>
   </section>
@@ -380,6 +396,7 @@ const imagePath = tour.heroImage;
   gsap.to('.tour-hero-title',   { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', delay: 0.45 });
   gsap.to('.tour-hero-subtitle',{ opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', delay: 0.65 });
   gsap.to('.tour-hero-facts',   { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', delay: 0.85 });
+  gsap.to('.tour-hero-cta',     { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', delay: 1.05 });
 
   // ── Hero image — slow Ken Burns zoom ──
   gsap.fromTo('.tour-hero-img',
