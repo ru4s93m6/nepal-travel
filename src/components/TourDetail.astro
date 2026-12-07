@@ -27,6 +27,16 @@ const ui = {
     included:  '費用包含',
     excluded:  '費用不含',
     highlights:'行程亮點',
+    ctaHeading:'對這個行程有興趣嗎？',
+    ctaBody:   '告訴我們預計出發時間與人數，我們將為您提供報價與客製化行程。',
+    ctaWhatsapp:'WhatsApp 詢價',
+    ctaEmail:  'Email 詢價',
+    waText:    (title: string) => `您好，我對「${title}」行程有興趣，想詢問報價和詳細行程表。
+預計抵達時間：
+人數：
+是否需要嚮導：
+額外備註：`,
+    mailSubject:(title: string) => `行程詢價：${title}`,
   },
   'en': {
     overview:  'Overview',
@@ -42,8 +52,22 @@ const ui = {
     included:  "What's Included",
     excluded:  "What's Not Included",
     highlights:'Trip Highlights',
+    ctaHeading:'Interested in this trip?',
+    ctaBody:   'Tell us your travel dates and group size. We will send you a quote and a customized itinerary.',
+    ctaWhatsapp:'Enquire on WhatsApp',
+    ctaEmail:  'Enquire by Email',
+    waText:    (title: string) => `Hello, I'm interested in "${title}" and would like a quote and the detailed itinerary.
+Expected arrival date:
+Number of travelers:
+Guide needed (yes/no):
+Additional notes:`,
+    mailSubject:(title: string) => `Trip enquiry: ${title}`,
   },
 }[lang];
+
+const plainTitle = content.title.replace(/\s+/g, ' ').trim();
+const waHref = `https://wa.me/9779818840319?text=${encodeURIComponent(ui.waText(plainTitle))}`;
+const mailHref = `mailto:ktmoriental@gmail.com?subject=${encodeURIComponent(ui.mailSubject(plainTitle))}&body=${encodeURIComponent(ui.waText(plainTitle))}`;
 
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{jpeg,jpg,png,gif,webp}');
 const imagePath = tour.heroImage;
@@ -212,6 +236,26 @@ const imagePath = tour.heroImage;
         ))}
       </div>
     </section>
+
+    <!-- Inquiry CTA -->
+    <aside class="inquiry-cta rounded-2xl bg-brand-blue px-6 py-10 text-center shadow-lg md:px-12">
+      <h2 class="font-serif text-2xl font-bold text-white md:text-3xl">{ui.ctaHeading}</h2>
+      <p class="mx-auto mt-3 max-w-xl text-base leading-relaxed text-stone-300">{ui.ctaBody}</p>
+      <div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cta="mid-whatsapp"
+          class="inline-flex w-full items-center justify-center rounded-full bg-[#25D366] px-8 py-3.5 text-sm font-semibold text-white transition hover:brightness-110 sm:w-auto"
+        >{ui.ctaWhatsapp}</a>
+        <a
+          href={mailHref}
+          data-cta="mid-email"
+          class="inline-flex w-full items-center justify-center rounded-full border border-brand-gold px-8 py-3.5 text-sm font-semibold text-brand-gold transition hover:bg-brand-gold hover:text-brand-blue sm:w-auto"
+        >{ui.ctaEmail}</a>
+      </div>
+    </aside>
 
     <!-- Includes / Excludes -->
     <section id="includes" class="scroll-mt-32">
@@ -423,6 +467,9 @@ const imagePath = tour.heroImage;
 
   // Itinerary items
   gsap.from('.itin-item', { opacity: 0, y: 22, duration: 0.45, stagger: 0.05, ease: 'power3.out', scrollTrigger: st('#itinerary') });
+
+  // Inquiry CTA
+  gsap.from('.inquiry-cta', { opacity: 0, y: 28, duration: 0.6, ease: 'power3.out', scrollTrigger: st('.inquiry-cta') });
 
   // Includes/Excludes columns
   gsap.from('.includes-col', { opacity: 0, y: 32, duration: 0.6, stagger: 0.12, ease: 'power3.out', scrollTrigger: st('#includes') });
