@@ -7,6 +7,9 @@ import busInterior from '../assets/bus-interior.webp';
 import privateSuvJomsom from '../assets/private-suv-jomsom.webp';
 import soloTravelBus from '../assets/solo-travel-bus.webp';
 import director from '../assets/director.webp';
+import guestsSwayambhunath from '../assets/guests-swayambhunath.webp';
+import guestsGroup from '../assets/guests-group.webp';
+import guestsPokhara from '../assets/guests-pokhara.webp';
 
 interface Props {
   lang: 'zh-tw' | 'en';
@@ -14,6 +17,22 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+
+// Photos of the team travelling with guests ("On the Road with Our Guests").
+const guestPhotos = [
+  {
+    src: guestsSwayambhunath,
+    alt: { 'zh-tw': '旅行社團隊與旅客在加德滿都斯瓦揚布納特寺合影', en: 'Our team with a guest at Swayambhunath, Kathmandu' },
+  },
+  {
+    src: guestsGroup,
+    alt: { 'zh-tw': '旅行社團隊與旅客在蓮花生大士像前合影', en: 'Our team with guests in front of a Guru Rinpoche statue' },
+  },
+  {
+    src: guestsPokhara,
+    alt: { 'zh-tw': '旅行社團隊與旅客在博卡拉合影，背景為魚尾峰與費瓦湖', en: 'Our team with a guest in Pokhara, with Machhapuchhre and Phewa Lake behind' },
+  },
+];
 ---
 
 <section id="aboutUs" class="py-20 px-6 bg-white">
@@ -117,6 +136,34 @@ const t = useTranslations(lang);
               : 'Holding a BA in Hospitality & Events Management from Australia and years of experience in the Australian hospitality sector, Yathartha leads global partnerships and international client engagement at Oriental Express Travel, bringing world-class service standards to every journey.'}
           </p>
         </div>
+      </div>
+    </div>
+
+    <!-- Travelling with guests — photos of the team with past travellers -->
+    <div class="guests-section mb-24">
+      <div class="border-t-2 border-brand-gold pt-8 mb-10 md:flex md:items-center md:gap-12">
+        <h3 class="text-3xl md:text-4xl font-serif font-bold text-brand-blue mb-3 md:mb-0 flex-shrink-0">
+          {lang === 'zh-tw' ? '與旅客同行' : 'On the Road with Our Guests'}
+        </h3>
+        <p class="text-stone-500 text-sm leading-relaxed max-w-md">
+          {lang === 'zh-tw'
+            ? '每一段旅程，都是我們與旅客共同的回憶。若行程安排得來、旅客也希望，我們都很樂意抽空親自陪同，與旅客一起走訪尼泊爾。'
+            : 'Every journey becomes a memory we share with our guests. When the schedule allows and our guests are happy to have company, our team does its best to join them in person and explore Nepal together.'}
+        </p>
+      </div>
+      <div class="grid grid-cols-3 gap-2 md:gap-4">
+        {guestPhotos.map((photo) => (
+          <div class="guest-photo group overflow-hidden rounded-lg aspect-[3/4]">
+            <Image
+              src={photo.src}
+              alt={photo.alt[lang]}
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              widths={[400, 800]}
+              sizes="(min-width: 1152px) 373px, 33vw"
+              quality={80}
+            />
+          </div>
+        ))}
       </div>
     </div>
 
@@ -281,6 +328,14 @@ const t = useTranslations(lang);
     stagger: 0.15,
     ease: 'power3.out',
     scrollTrigger: { trigger: '.founder-image-container', start: 'top 82%', once: true },
+  });
+
+  // Guest photos — staggered rise
+  gsap.from('.guest-photo', {
+    opacity: 0, y: 40, duration: 0.8,
+    stagger: 0.15,
+    ease: 'power3.out',
+    scrollTrigger: { trigger: '.guests-section', start: 'top 80%', once: true },
   });
 
   // Customization cards — staggered rise

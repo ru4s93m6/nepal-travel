@@ -26,7 +26,7 @@ export const ui = {
       leadText: '認識帶領你探索喜馬拉雅的在地團隊',
       founderLabel: '創辦人介紹',
       subtitle: '跟著在地團隊的腳步，走進尼泊爾深處',
-      intro: '我是 Raju，在尼泊爾旅遊業深耕超過 20 年。出於對這片土地與旅遊事業的深厚熱愛，我在近期創立了這間旅行社，希望將過去累積的豐富經驗，轉化為更貼近每位旅客需求的專屬在地服務。',
+      intro: '我是 Raju，在尼泊爾旅遊業深耕多年。出於對這片土地與旅遊事業的深厚熱愛，我在近期創立了這間旅行社，希望將過去累積的豐富經驗，轉化為更貼近每位旅客需求的專屬在地服務。',
       experience: '對我們來說，每一趟旅程都不只是行程安排，而是一段值得細細體驗的故事。因此，我們特別重視旅途中的每一個細節，讓旅行不只是「看見」，而是真正「走進」尼泊爾。',
       rotaryMember: '扶輪社會員',
       rotaryLink: 'https://rchimalayangurkhas.org.np/board-of-directors/',
@@ -220,7 +220,7 @@ export const ui = {
       },
       {
         question: "旅行的費用大約是多少？",
-        answer: "旅行費用會根據行程長短、住宿標準和活動內容而有所不同。我們會依照旅客的預算彈性安排相關事項，盡可能將費用控制在您的預算範圍內。此外，若您有興趣體驗瑜珈課程、頌缽療癒、波卡拉划船、飛行傘或直升機觀光等特色活動，我們也可以一併協助預約安排。歡迎聯繫我們，讓我們為您量身打造最適合的行程報價。"
+        answer: "旅行費用會根據行程長短、住宿標準和活動內容而有所不同。我們會<mark class='bg-brand-gold/25 text-brand-blue font-semibold px-1.5 py-0.5 mx-0.5 rounded box-decoration-clone'>依照旅客的預算</mark>彈性安排相關事項，盡可能將費用控制在您的預算範圍內。此外，若您有興趣體驗瑜珈課程、頌缽療癒、波卡拉划船、飛行傘或直升機觀光等特色活動，我們也可以一併協助預約安排。歡迎聯繫我們，讓我們為您量身打造最適合的行程報價。"
       },
       {
         question: "旅程包含哪些服務？",
@@ -268,7 +268,7 @@ export const ui = {
       leadText: 'Meet Your Local Team to the Himalayas',
       founderLabel: 'Founder & CEO',
       subtitle: 'Let a Local Team Take You Into the Real Nepal',
-      intro: "I'm Raju, and I've been deeply involved in Nepal's tourism industry for over 20 years. Driven by my love for this land and a lifelong passion for travel, I recently founded this agency to turn those decades of experience into something more personal. Every journey is tailored and authentic, crafted around each traveler's needs.",
+      intro: "I'm Raju, and I've been deeply involved in Nepal's tourism industry for decades. Driven by my love for this land and a lifelong passion for travel, I recently founded this agency to turn those decades of experience into something more personal. Every journey is tailored and authentic, crafted around each traveler's needs.",
       experience: 'To us, travel is more than just an itinerary. It is a personal journey shaped by thoughtful planning and attention to detail, allowing each traveler to truly experience Nepal rather than simply pass through it.',
       rotaryMember: 'Rotary Club Member',
       rotaryLink: 'https://rchimalayangurkhas.org.np/board-of-directors/',
@@ -462,7 +462,7 @@ export const ui = {
       },
       {
         question: "How much does a trip typically cost?",
-        answer: "Trip costs vary depending on the duration, accommodation standards, and activities included. We work flexibly around your budget, doing our best to arrange everything within your preferred spend. If you're also interested in add-ons such as yoga classes, singing bowl sessions, rowing on Phewa Lake, paragliding, or helicopter tours, we can take care of those bookings for you as well. Feel free to reach out and we'll put together a quote tailored to your needs."
+        answer: "Trip costs vary depending on the duration, accommodation standards, and activities included. We work flexibly <mark class='bg-brand-gold/25 text-brand-blue font-semibold px-1.5 py-0.5 mx-0.5 rounded box-decoration-clone'>around your budget</mark>, doing our best to arrange everything within your preferred spend. If you're also interested in add-ons such as yoga classes, singing bowl sessions, rowing on Phewa Lake, paragliding, or helicopter tours, we can take care of those bookings for you as well. Feel free to reach out and we'll put together a quote tailored to your needs."
       },
       {
         question: "What services are included in your trips?",
