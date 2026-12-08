@@ -198,11 +198,11 @@ export const ui = {
       },
       button: {
         close: '返回',
-        checkTour: '查看詳細套裝行程 ↗',
-        checkABC: '查看 ABC 基地營行程 ↗',
-        checkACT: '查看 ACT 大環線行程 ↗',
-        checkEBC: '查看 EBC 基地營行程 ↗',
-        checkGokyo: '查看 Gokyo 湖健行行程 ↗',
+        checkTour: '查看詳細套裝行程',
+        checkABC: '查看 ABC 基地營行程',
+        checkACT: '查看 ACT 大環線行程',
+        checkEBC: '查看 EBC 基地營行程',
+        checkGokyo: '查看 Gokyo 湖健行行程',
       },
       filter: {
         all: '全部景點',
@@ -440,11 +440,11 @@ export const ui = {
       },
       button: {
         close: 'Back',
-        checkTour: 'View Detailed Itinerary ↗',
-        checkABC: 'View ABC Itinerary ↗',
-        checkACT: 'View Annapurna Circuit (ACT) ↗',
-        checkEBC: 'View EBC Itinerary ↗',
-        checkGokyo: 'View Gokyo Lake Trek ↗',
+        checkTour: 'View Detailed Itinerary',
+        checkABC: 'View ABC Itinerary',
+        checkACT: 'View Annapurna Circuit (ACT)',
+        checkEBC: 'View EBC Itinerary',
+        checkGokyo: 'View Gokyo Lake Trek',
       },
       filter: {
         all: 'All Highlights',

@@ -86,12 +86,25 @@ const {
           gsap.set([dot, ring], { xPercent: -50, yPercent: -50 });
 
           let mx = -100, my = -100;
+          const root = document.documentElement;
 
-          document.addEventListener('mousemove', (e) => {
+          // Show the cursor only while a real mouse is in use. Touch input (phones, or
+          // touchscreen laptops) and leaving the window hide it, so it never sits frozen.
+          document.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse') return;
             mx = e.clientX; my = e.clientY;
+            if (!root.classList.contains('cursor-visible')) {
+              root.classList.add('cursor-visible');
+              gsap.set([dot, ring], { x: mx, y: my });
+              return;
+            }
             gsap.set(dot, { x: mx, y: my });
             gsap.to(ring, { x: mx, y: my, duration: 0.42, ease: 'power2.out' });
           });
+          document.addEventListener('pointerdown', (e) => {
+            if (e.pointerType !== 'mouse') root.classList.remove('cursor-visible');
+          });
+          root.addEventListener('mouseleave', () => root.classList.remove('cursor-visible'));
 
           // Scale ring on interactive elements
           document.addEventListener('mouseover', (e) => {

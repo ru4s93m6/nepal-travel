@@ -130,9 +130,20 @@ h6 {
   will-change: transform;
 }
 
-/* Hide default cursor only when custom cursor is active */
-.has-custom-cursor,
-.has-custom-cursor * {
+/* Hidden until a mouse moves (see BaseLayout), so touch devices never show it */
+#cursor-dot,
+#cursor-ring {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.cursor-visible #cursor-dot,
+.cursor-visible #cursor-ring {
+  opacity: 1;
+}
+
+/* Hide default cursor only while the custom cursor is shown */
+.has-custom-cursor.cursor-visible,
+.has-custom-cursor.cursor-visible * {
   cursor: none !important;
 }
 
