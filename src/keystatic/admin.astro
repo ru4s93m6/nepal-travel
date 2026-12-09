@@ -50,7 +50,8 @@ export const prerender = false;
   // "Publish website" button. Saving in Keystatic commits to main without deploying
   // (vercel.json); this button asks /api/publish to deploy the latest main. Shown only to
   // people signed into Keystatic Cloud, whose access token /api/publish checks. English
-  // only: the staff who use it may not read Chinese.
+  // only: the staff who use it may not read Chinese. Keep its text ASCII: this page has
+  // no <meta charset>, so dashes, ellipses and other non-ASCII characters show up garbled.
   (() => {
     const TOKEN_KEY = 'keystatic-cloud-access-token';
     const PENDING_KEY = 'publish-started-at';
@@ -99,8 +100,8 @@ export const prerender = false;
       fetch('/api/publish' + query, { method, headers: { Authorization: 'Bearer ' + getToken() } });
 
     const track = async (startedAt) => {
-      setBusy('Publishing…');
-      say('Publishing. The website updates in about 2–5 minutes.');
+      setBusy('Publishing...');
+      say('Publishing. The website updates in about 2-5 minutes.');
       while (Date.now() - startedAt < GIVE_UP_MS) {
         await new Promise((r) => setTimeout(r, POLL_MS));
         let state = 'unknown';
@@ -110,7 +111,7 @@ export const prerender = false;
         if (state === 'unknown') {
           // Build progress is not set up: we cannot tell when it finishes.
           sessionStorage.removeItem(PENDING_KEY);
-          say('Publish started. The website updates in about 2–5 minutes.', 'ok');
+          say('Publish started. The website updates in about 2-5 minutes.', 'ok');
           setIdle();
           return;
         }
@@ -138,7 +139,7 @@ export const prerender = false;
           'Only changes you have already saved are published. Unsaved changes are not.'
       );
       if (!ok) return;
-      setBusy('Starting…');
+      setBusy('Starting...');
       say('');
       try {
         const res = await api('POST');
@@ -157,7 +158,7 @@ export const prerender = false;
           return setIdle();
         }
         if (!data.canTrack) {
-          say('Publish started. The website updates in about 2–5 minutes.', 'ok');
+          say('Publish started. The website updates in about 2-5 minutes.', 'ok');
           return setIdle();
         }
         sessionStorage.setItem(PENDING_KEY, String(data.startedAt));
