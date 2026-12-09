@@ -14,4 +14,173 @@ export const prerender = false;
     history.replaceState(null, '', location.pathname.replace(/\/+$/, '') + location.search + location.hash);
   }
 </script>
+<script is:inline>
+  // Keystatic has no option to turn off the entry header actions, so hide every one but
+  // "Reset" (and the Save button) here. The icon buttons carry no stable attribute: they
+  // are matched by the label they point to via aria-labelledby. Narrow screens collapse
+  // them into a menu, whose items are matched by text. If Keystatic renames a label,
+  // that button simply shows again.
+  const HIDDEN = ['Copy entry', 'Paste entry', 'View on GitHub'];
+  const labelOf = (el) =>
+    (el.getAttribute('aria-labelledby') || '')
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent?.trim() ?? '')
+      .join(' ')
+      .trim();
+  const hideActions = () => {
+    document.querySelectorAll('button[aria-labelledby], a[aria-labelledby]').forEach((el) => {
+      if (HIDDEN.includes(labelOf(el))) el.style.display = 'none';
+    });
+    document.querySelectorAll('[role="menuitem"]').forEach((el) => {
+      const text = el.textContent?.trim() ?? '';
+      if (HIDDEN.some((label) => text.startsWith(label))) el.style.display = 'none';
+    });
+  };
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      hideActions();
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+</script>
+<script is:inline>
+  // "Publish website" button. Saving in Keystatic commits to main without deploying
+  // (vercel.json); this button asks /api/publish to deploy the latest main. Shown only to
+  // people signed into Keystatic Cloud, whose access token /api/publish checks. English
+  // only: the staff who use it may not read Chinese.
+  (() => {
+    const TOKEN_KEY = 'keystatic-cloud-access-token';
+    const PENDING_KEY = 'publish-started-at';
+    const POLL_MS = 10_000;
+    const GIVE_UP_MS = 15 * 60_000;
+
+    const getToken = () => {
+      try {
+        const stored = JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null');
+        return stored && stored.validUntil > Date.now() ? stored.token : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const box = document.createElement('div');
+    box.style.cssText =
+      'position:fixed;right:24px;bottom:24px;z-index:2147483000;display:none;flex-direction:column;align-items:flex-end;gap:8px;font:14px/1.4 system-ui,sans-serif';
+    const msg = document.createElement('div');
+    msg.setAttribute('role', 'status');
+    msg.style.cssText =
+      'display:none;max-width:280px;padding:10px 14px;border-radius:10px;background:#1f1f1f;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.3)';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.style.cssText =
+      'padding:12px 20px;border:0;border-radius:999px;background:#D4AF37;color:#1A2B49;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3)';
+    box.append(msg, btn);
+
+    const setIdle = () => {
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      btn.textContent = 'Publish website';
+    };
+    const setBusy = (label) => {
+      btn.disabled = true;
+      btn.style.opacity = '.7';
+      btn.textContent = label;
+    };
+    const say = (text, tone) => {
+      msg.textContent = text;
+      msg.style.display = text ? 'block' : 'none';
+      msg.style.background = tone === 'error' ? '#b42318' : tone === 'ok' ? '#067647' : '#1f1f1f';
+    };
+
+    const api = (method, query = '') =>
+      fetch('/api/publish' + query, { method, headers: { Authorization: 'Bearer ' + getToken() } });
+
+    const track = async (startedAt) => {
+      setBusy('Publishing…');
+      say('Publishing. The website updates in about 2–5 minutes.');
+      while (Date.now() - startedAt < GIVE_UP_MS) {
+        await new Promise((r) => setTimeout(r, POLL_MS));
+        let state = 'unknown';
+        try {
+          state = (await (await api('GET', '?since=' + startedAt)).json()).state;
+        } catch {}
+        if (state === 'unknown') {
+          // Build progress is not set up: we cannot tell when it finishes.
+          sessionStorage.removeItem(PENDING_KEY);
+          say('Publish started. The website updates in about 2–5 minutes.', 'ok');
+          setIdle();
+          return;
+        }
+        if (state === 'READY') {
+          sessionStorage.removeItem(PENDING_KEY);
+          say('Published. The website is up to date.', 'ok');
+          setIdle();
+          return;
+        }
+        if (state === 'ERROR' || state === 'CANCELED') {
+          sessionStorage.removeItem(PENDING_KEY);
+          say('Publishing failed. The website was not changed. Please contact the site admin.', 'error');
+          setIdle();
+          return;
+        }
+      }
+      sessionStorage.removeItem(PENDING_KEY);
+      say('Still publishing after 15 minutes. Please check the website later or contact the site admin.', 'error');
+      setIdle();
+    };
+
+    btn.addEventListener('click', async () => {
+      const ok = confirm(
+        'Publish all saved changes to the live website?\n\n' +
+          'Only changes you have already saved are published. Unsaved changes are not.'
+      );
+      if (!ok) return;
+      setBusy('Starting…');
+      say('');
+      try {
+        const res = await api('POST');
+        if (res.status === 401) {
+          say('Please sign in to Keystatic Cloud again, then publish.', 'error');
+          return setIdle();
+        }
+        const data = await res.json();
+        if (!res.ok) {
+          say(
+            data.error === 'not_configured'
+              ? 'Publishing is not set up yet. Please contact the site admin.'
+              : 'Could not start publishing. Please try again or contact the site admin.',
+            'error'
+          );
+          return setIdle();
+        }
+        if (!data.canTrack) {
+          say('Publish started. The website updates in about 2–5 minutes.', 'ok');
+          return setIdle();
+        }
+        sessionStorage.setItem(PENDING_KEY, String(data.startedAt));
+        track(data.startedAt);
+      } catch {
+        say('Could not reach the server. Please check your connection and try again.', 'error');
+        setIdle();
+      }
+    });
+
+    // Show the button once signed in (the Cloud login does not reload the page).
+    const refresh = () => {
+      box.style.display = getToken() ? 'flex' : 'none';
+    };
+    document.addEventListener('DOMContentLoaded', () => {
+      document.body.append(box);
+      setIdle();
+      refresh();
+      setInterval(refresh, 2000);
+      // Resume after a page reload during a publish.
+      const pending = Number(sessionStorage.getItem(PENDING_KEY));
+      if (pending && getToken()) track(pending);
+    });
+  })();
+</script>
 <Keystatic client:only="react" />
