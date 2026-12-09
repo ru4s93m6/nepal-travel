@@ -4,7 +4,8 @@
     "maxAltitude": 150,
     "difficulty": "Easy",
     "currency": "USD",
-    "priceFrom": ""
+    "priceFrom": "",
+    "plans": []
   },
   "en": {
     "title": "Lumbini Pilgrimage Tour",

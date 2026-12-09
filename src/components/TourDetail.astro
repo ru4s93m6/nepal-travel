@@ -42,6 +42,12 @@ const ui = {
 是否需要嚮導：
 額外備註：`,
     mailSubject:(title: string) => `行程詢價：${title}`,
+    plans:     '方案與價格',
+    plansNote: '價格為每人費用，實際報價依出發日期與人數而定。',
+    tiers:     { budget: '經濟方案', standard: '標準方案', luxury: '豪華方案' },
+    popular:   '最受歡迎',
+    askPrice:  '請洽詢',
+    choosePlan:'詢問此方案',
   },
   'en': {
     overview:  'Overview',
@@ -72,12 +78,20 @@ Number of travelers:
 Guide needed (yes/no):
 Additional notes:`,
     mailSubject:(title: string) => `Trip enquiry: ${title}`,
+    plans:     'Plans & Pricing',
+    plansNote: 'Prices are per person. Final quotes depend on travel dates and group size.',
+    tiers:     { budget: 'Budget', standard: 'Standard', luxury: 'Luxury' },
+    popular:   'Most Popular',
+    askPrice:  'On request',
+    choosePlan:'Enquire About This Plan',
   },
 }[lang];
 
 const plainTitle = content.title.replace(/\s+/g, ' ').trim();
 const tourUrl = new URL(`/${lang}/tours/${tour.id}/`, Astro.site ?? 'https://oriental-express-travel.com').href;
 const waHref = `https://wa.me/9779818840319?text=${encodeURIComponent(ui.waText(plainTitle, tourUrl))}`;
+const planWaHref = (tierName: string) =>
+  `https://wa.me/9779818840319?text=${encodeURIComponent(ui.waText(`${plainTitle} - ${tierName}`, tourUrl))}`;
 const mailHref = `mailto:ktmoriental@gmail.com?subject=${encodeURIComponent(ui.mailSubject(plainTitle))}&body=${encodeURIComponent(ui.waText(plainTitle, tourUrl))}`;
 
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{jpeg,jpg,png,gif,webp}');
@@ -196,6 +210,9 @@ const imagePath = tour.heroImage;
     <div class="max-w-4xl mx-auto px-4 flex overflow-x-auto hide-scrollbar gap-6 text-brand-blue font-semibold text-sm whitespace-nowrap">
       <a href="#overview"  class="tab-link py-4 border-b-2 border-transparent hover:border-brand-gold hover:text-brand-gold transition-all duration-200">{ui.overview}</a>
       <a href="#itinerary" class="tab-link py-4 border-b-2 border-transparent hover:border-brand-gold hover:text-brand-gold transition-all duration-200">{ui.itinerary}</a>
+      {tour.plans.length > 0 && (
+        <a href="#plans" class="tab-link py-4 border-b-2 border-transparent hover:border-brand-gold hover:text-brand-gold transition-all duration-200">{ui.plans}</a>
+      )}
       <a href="#includes"  class="tab-link py-4 border-b-2 border-transparent hover:border-brand-gold hover:text-brand-gold transition-all duration-200">{ui.includes}</a>
       <a href="#gear"      class="tab-link py-4 border-b-2 border-transparent hover:border-brand-gold hover:text-brand-gold transition-all duration-200">{ui.gear}</a>
       {content.faq && content.faq.length > 0 && (
@@ -270,6 +287,69 @@ const imagePath = tour.heroImage;
         ))}
       </div>
     </section>
+
+    <!-- Plans & Pricing -->
+    {tour.plans.length > 0 && (
+      <section id="plans" class="scroll-mt-32">
+        <h2 class="section-h2 text-3xl font-serif font-bold text-brand-blue mb-6 flex items-center gap-3">
+          <span class="w-8 h-1 bg-brand-gold inline-block rounded-full flex-shrink-0"></span>
+          {ui.plans}
+        </h2>
+        <div class:list={['grid grid-cols-1 gap-5 items-stretch', tour.plans.length >= 3 ? 'md:grid-cols-3' : tour.plans.length === 2 ? 'md:grid-cols-2' : '']}>
+          {tour.plans.map((plan) => (
+            <div class:list={[
+              'plan-card relative flex flex-col rounded-2xl p-8 md:p-9 text-brand-blue border',
+              plan.popular
+                ? 'bg-[#FBF6E6] border-brand-gold shadow-[0_24px_48px_-24px_rgba(26,43,73,0.35)]'
+                : 'bg-white border-stone-200 shadow-sm',
+            ]}>
+              <div class="flex min-h-8 items-center justify-between gap-3">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#8C6D14]">{lang === 'zh-tw' ? plan.tier : ''}</span>
+                {plan.popular && (
+                  <span class="inline-flex items-center gap-2 rounded-full bg-brand-blue px-4 py-1.5 text-sm font-semibold tracking-wide text-white whitespace-nowrap">
+                    <svg class="w-4 h-4 text-brand-gold" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    {ui.popular}
+                  </span>
+                )}
+              </div>
+              <h3 class="mt-1 font-serif text-2xl font-bold">{ui.tiers[plan.tier]}</h3>
+              <p class="mt-6 flex items-baseline gap-2">
+                {plan.price !== undefined ? (
+                  <>
+                    <span class="text-xs font-semibold tracking-[0.2em] text-stone-500">{tour.priceCurrency ?? 'USD'}</span>
+                    <span class="font-serif text-5xl font-bold leading-none">{plan.price.toLocaleString('en-US')}</span>
+                    <span class="text-sm text-stone-500">{ui.perPerson}</span>
+                  </>
+                ) : (
+                  <span class="font-serif text-3xl font-bold">{ui.askPrice}</span>
+                )}
+              </p>
+              <ul class:list={['mt-7 flex-1 space-y-3.5 border-t pt-7 text-[15px] leading-relaxed text-stone-700', plan.popular ? 'border-brand-gold/40' : 'border-stone-200']}>
+                {plan.features[lang].map((f) => (
+                  <li class="flex items-start gap-3">
+                    <svg class="w-4 h-4 text-[#A8851F] flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <a
+                href={planWaHref(ui.tiers[plan.tier])}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cta={`plan-${plan.tier}`}
+                class:list={[
+                  'mt-8 inline-flex items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold tracking-wide transition',
+                  plan.popular ? 'bg-brand-blue text-white hover:bg-brand-blue/85' : 'border border-brand-blue/30 text-brand-blue hover:border-brand-blue hover:bg-brand-blue hover:text-white',
+                ]}
+              >{ui.choosePlan}</a>
+            </div>
+          ))}
+        </div>
+        <p class="mt-5 text-sm text-stone-500">{ui.plansNote}</p>
+      </section>
+    )}
 
     <!-- Inquiry CTA -->
     <aside class="inquiry-cta rounded-2xl bg-brand-blue px-6 py-10 text-center shadow-lg md:px-12">
@@ -503,6 +583,11 @@ const imagePath = tour.heroImage;
 
   // Itinerary items
   gsap.from('.itin-item', { opacity: 0, y: 22, duration: 0.45, stagger: 0.05, ease: 'power3.out', scrollTrigger: st('#itinerary') });
+
+  // Plan cards
+  if (document.querySelector('#plans')) {
+    gsap.from('.plan-card', { opacity: 0, y: 28, duration: 0.55, stagger: 0.1, ease: 'power3.out', scrollTrigger: st('#plans') });
+  }
 
   // Inquiry CTA
   gsap.from('.inquiry-cta', { opacity: 0, y: 28, duration: 0.6, ease: 'power3.out', scrollTrigger: st('.inquiry-cta') });

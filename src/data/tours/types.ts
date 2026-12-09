@@ -20,6 +20,16 @@ export interface TourContent {
   }[];
 }
 
+export type PlanTier = 'budget' | 'standard' | 'luxury';
+
+export interface TourPlan {
+  tier: PlanTier;
+  price?: number;
+  popular: boolean;
+  // One feature per line.
+  features: { 'zh-tw': string[]; en: string[] };
+}
+
 export interface TourData {
   id: string;
   heroImage: string;
@@ -28,6 +38,7 @@ export interface TourData {
   maxAltitude: number;
   priceFrom?: number;
   priceCurrency?: 'USD' | 'NPR';
+  plans: TourPlan[];
   locales: {
     'zh-tw': TourContent;
     en: TourContent;

@@ -69,13 +69,40 @@ const tourSchema = {
         description: 'Per person, numbers only. Leave empty to hide the price on the page.',
         validation: { pattern: { regex: /^\d*$/, message: 'Numbers only' } },
       }),
+      plans: fields.array(
+        fields.object({
+          tier: fields.select({
+            label: 'Plan',
+            options: [
+              { label: 'Budget', value: 'budget' },
+              { label: 'Standard', value: 'standard' },
+              { label: 'Luxury', value: 'luxury' },
+            ],
+            defaultValue: 'standard',
+          }),
+          price: fields.text({
+            label: 'Price',
+            description: 'Per person, numbers only. Leave empty to show "contact us".',
+            validation: { pattern: { regex: /^\d*$/, message: 'Numbers only' } },
+          }),
+          popular: fields.checkbox({ label: 'Mark as most popular' }),
+          featuresZhTw: fields.text({ label: 'Chinese: what this plan includes (one per line)', multiline: true }),
+          featuresEn: fields.text({ label: 'English: what this plan includes (one per line)', multiline: true }),
+        }),
+        {
+          label: 'Plans',
+          description: 'Optional. When filled, a plan comparison is shown on the page and "Price from" is replaced by the cheapest plan price.',
+          itemLabel: (props) =>
+            `${props.fields.tier.value}${props.fields.price.value ? `: ${props.fields.price.value}` : ''}`,
+        }
+      ),
     },
     {
       label: '① Common',
       description: 'These fields are shared by both languages: edit once, and the changes will be reflected on both language pages.',
       // Keystatic requires the spans to add up to a multiple of 12.
-      // Row 1: days, altitude, difficulty. Row 2: currency, price.
-      layout: [4, 4, 4, 3, 9],
+      // Row 1: days, altitude, difficulty. Row 2: currency, price. Row 3: plans.
+      layout: [4, 4, 4, 3, 9, 12],
     }
   ),
   en: localeFields('en'),

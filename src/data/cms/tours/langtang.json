@@ -4,7 +4,8 @@
     "maxAltitude": 5050,
     "difficulty": "Moderate",
     "currency": "USD",
-    "priceFrom": ""
+    "priceFrom": "",
+    "plans": []
   },
   "en": {
     "title": "Langtang Valley Trek",
